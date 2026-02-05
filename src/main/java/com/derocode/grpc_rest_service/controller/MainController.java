@@ -1,0 +1,88 @@
+package com.derocode.grpc_rest_service.controller;
+
+import com.derocode.customer.AddCustomerRequest;
+import com.derocode.customer.CustomerRequest;
+import com.derocode.customer.CustomerResponse;
+import com.derocode.grpc_rest_service.clients.CustomerGrpcClient;
+import com.derocode.grpc_rest_service.clients.OrderGrpcClient;
+import com.derocode.grpc_rest_service.clients.ProductGrpcClient;
+import com.derocode.grpc_rest_service.http.*;
+import com.derocode.grpc_rest_service.mapper.LombokMapperImpl;
+import com.derocode.order.OrderProductRequest;
+import com.derocode.order.OrderRequest;
+import com.derocode.order.OrderResponse;
+import com.derocode.product.AddProductRequest;
+import com.derocode.product.ProductRequest;
+import com.derocode.product.ProductResponse;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@Slf4j
+@RestController
+public class MainController {
+
+    private final ProductGrpcClient productGrpcClient;
+    private final CustomerGrpcClient customerGrpcClient;
+    private final OrderGrpcClient orderGrpcClient;
+    private final LombokMapperImpl lombokMapper;
+
+    public MainController(ProductGrpcClient productGrpcClient, CustomerGrpcClient customerGrpcClient, OrderGrpcClient orderGrpcClient, LombokMapperImpl lombokMapper) {
+        this.productGrpcClient = productGrpcClient;
+        this.customerGrpcClient = customerGrpcClient;
+        this.orderGrpcClient = orderGrpcClient;
+        this.lombokMapper = lombokMapper;
+    }
+
+    @PostMapping ("/api/product/find")
+    public ResponseEntity<ProductHttpResponse> getProduct(@RequestBody Map<String, Integer>  message) {
+        ProductRequest request = ProductRequest.newBuilder()
+                .setId(message.get("id"))
+                .build();
+        ProductResponse response = productGrpcClient.getProductBId(request);
+        ProductHttpResponse record = lombokMapper.productResponseToHttp(response);
+        return ResponseEntity.ok(record);
+    }
+
+    @PostMapping("/api/product/add")
+    public ResponseEntity<ProductHttpResponse> addProduct(@RequestBody AddProductHttpRequest message) {
+        AddProductRequest request = lombokMapper.productRequestToGrpc(message);
+        ProductResponse response = productGrpcClient.addProduct(request);
+        ProductHttpResponse httpResponse = lombokMapper.productResponseToHttp(response);
+        return ResponseEntity.ok(httpResponse);
+
+    }
+
+    @PostMapping("/api/customer/add")
+    public ResponseEntity<CustomerHttpResponse> addCustomer(@RequestBody AddCustomerHttpRequest message) {
+        AddCustomerRequest addCustomerRequest = lombokMapper.customerHttpRequestToGrpc(message);
+        CustomerResponse customerResponse = customerGrpcClient.addCustomer(addCustomerRequest);
+        CustomerHttpResponse httpResponse = lombokMapper.customerResponseToHttp(customerResponse);
+        return ResponseEntity.ok(httpResponse);
+    }
+
+    @PostMapping("/api/customer/find")
+    public ResponseEntity<CustomerHttpResponse> getCustomer(@RequestBody Map<String, String> request) {
+        CustomerRequest customerRequest = CustomerRequest.newBuilder()
+                .setId(request.get("id"))
+                .build();
+        CustomerResponse customerResponse = customerGrpcClient.getCustomerById(customerRequest);
+        CustomerHttpResponse customerHttpResponse = lombokMapper.customerResponseToHttp(customerResponse);
+        return ResponseEntity.ok(customerHttpResponse);
+
+    }
+
+    @PostMapping("/api/order/create")
+    public ResponseEntity<OrderHttpResponse> createOrder(@RequestBody CreateOrderHttpRequest message) {
+
+        OrderRequest orderRequest = lombokMapper.orderHttpRequestToGrpc(message);
+        OrderResponse orderResponse = orderGrpcClient.createOrder(orderRequest);
+        OrderHttpResponse httpResponse = lombokMapper.orderResponseToHttp(orderResponse);
+        return ResponseEntity.ok(httpResponse);
+
+
+    }
+}
