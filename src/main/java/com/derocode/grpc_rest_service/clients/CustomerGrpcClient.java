@@ -8,6 +8,7 @@ import com.derocode.customer.CustomerServiceGrpc;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -15,10 +16,11 @@ import org.springframework.stereotype.Service;
 public class CustomerGrpcClient {
 
     private final CustomerServiceGrpc.CustomerServiceBlockingStub stub;
+    private static final String serverAddress = System.getenv("CUSTOMER_SERVICE_ADDR");
+    private static final Integer port = Integer.parseInt(System.getenv("GRPC-PORT"));
 
     public CustomerGrpcClient() {
-        this(ManagedChannelBuilder.forAddress("localhost",8050)
-                .usePlaintext());
+        this(ManagedChannelBuilder.forAddress(serverAddress, port).usePlaintext());
     }
 
     public CustomerGrpcClient(ManagedChannelBuilder<?> usePlaintText) {

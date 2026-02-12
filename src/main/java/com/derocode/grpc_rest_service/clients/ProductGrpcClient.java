@@ -15,9 +15,11 @@ import org.springframework.stereotype.Service;
 public class ProductGrpcClient {
 
     private final ProductServiceGrpc.ProductServiceBlockingStub stub;
+    private static final String serverAddress = System.getenv("PRODUCT_SERVICE_ADDR");
+    private static final Integer port = Integer.parseInt(System.getenv("GRPC-PORT"));
 
     public ProductGrpcClient() {
-        this(ManagedChannelBuilder.forAddress("localhost", 8060)
+        this(ManagedChannelBuilder.forAddress(serverAddress, port)
                 .usePlaintext());
     }
 
