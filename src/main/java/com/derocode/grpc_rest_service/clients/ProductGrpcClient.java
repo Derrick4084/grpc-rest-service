@@ -8,24 +8,24 @@ import com.derocode.product.ProductServiceGrpc;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
-@Service
 @Slf4j
+@Component
 public class ProductGrpcClient {
 
     private final ProductServiceGrpc.ProductServiceBlockingStub stub;
-    private static final String serverAddress = System.getenv("PRODUCT_SERVICE_ADDR");
-    private static final Integer port = Integer.parseInt(System.getenv("GRPC-PORT"));
 
-    public ProductGrpcClient() {
-        this(ManagedChannelBuilder.forAddress(serverAddress, port)
-                .usePlaintext());
-    }
+    public ProductGrpcClient(@Value("${grpc.port}") int port,
+                             @Value("${grpc.product.host}") String host) {
 
-    public ProductGrpcClient(ManagedChannelBuilder<?> usePlainText) {
-        ManagedChannel managedChannel = usePlainText.build();
-        stub = ProductServiceGrpc.newBlockingStub(managedChannel);
+        ManagedChannel channel = ManagedChannelBuilder
+                .forAddress(host, port)
+                .usePlaintext()
+                .build();
+
+        this.stub = ProductServiceGrpc.newBlockingStub(channel);
     }
 
     public ProductResponse getProductBId(ProductRequest request) {
@@ -35,4 +35,5 @@ public class ProductGrpcClient {
     public ProductResponse addProduct(AddProductRequest request) {
         return stub.addProduct(request);
     }
+
 }
