@@ -1,13 +1,13 @@
 server:
-  port: 8075
+  port: 8080
 spring:
   application:
     name: grpc-rest-service
 grpc:
   port: ${GRPC_PORT:9090}
   product:
-    host: ${PRODUCT_SERVICE_ADDR:grpc-product.services.local}
+    host: ${PRODUCT_SERVICE_ADDR:grpc-product}
   customer:
-    host: ${CUSTOMER_SERVICE_ADDR:grpc-customer.services.local}
+    host: ${CUSTOMER_SERVICE_ADDR:grpc-customer}
   order:
-    host: ${ORDER_SERVICE_ADDR:grpc-order.services.local}
+    host: ${ORDER_SERVICE_ADDR:grpc-order}
