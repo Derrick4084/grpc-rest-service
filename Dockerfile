@@ -9,6 +9,9 @@ RUN mvn clean package -DskipTests
 # Runtime
 FROM amazoncorretto:21-alpine
 
+# Install curl and CA certs
+RUN apk --no-cache add curl wget netcat-openbsd ca-certificates
+
 # ARG PROFILE=dev
 ARG APP_VERSION=0.0.1
 
