@@ -2,7 +2,7 @@ server:
   port: 8080
 spring:
   application:
-    name: grpc-rest-service
+    name: http-rest-svc
 grpc:
   client:
     product: ${PRODUCT_SERVICE_ADDR}
