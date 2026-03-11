@@ -18,11 +18,10 @@ public class OrderGrpcClient {
 
     private final OrderServiceGrpc.OrderServiceBlockingStub stub;
 
-    public OrderGrpcClient(@Value("${grpc.port}") int port,
-                           @Value("${grpc.order.host}") String host) {
+    public OrderGrpcClient(@Value("${grpc.client.order}") String host) {
 
         ManagedChannel channel = ManagedChannelBuilder
-                .forAddress(host, port)
+                .forTarget(host)
                 .usePlaintext()
                 .build();
 

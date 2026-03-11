@@ -17,11 +17,10 @@ public class CustomerGrpcClient {
 
     private final CustomerServiceGrpc.CustomerServiceBlockingStub stub;
 
-    public CustomerGrpcClient(@Value("${grpc.port}") int port,
-                              @Value("${grpc.customer.host}") String host) {
+    public CustomerGrpcClient(@Value("${grpc.client.customer}") String host) {
 
         ManagedChannel managedChannel = ManagedChannelBuilder
-                .forAddress(host,port)
+                .forTarget(host)
                 .usePlaintext()
                 .build();
 

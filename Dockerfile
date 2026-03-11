@@ -18,7 +18,7 @@ ARG APP_VERSION=0.0.1
 WORKDIR /app
 COPY --from=build /build/target/grpc-rest-service-*.jar /app/app.jar
 
-EXPOSE 8075
+EXPOSE 8080
 
 # ENV ACTIVE_PROFILE=${PROFILE}
 

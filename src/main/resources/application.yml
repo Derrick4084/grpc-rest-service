@@ -4,10 +4,7 @@ spring:
   application:
     name: grpc-rest-service
 grpc:
-  port: ${GRPC_PORT}
-  product:
-    host: ${PRODUCT_SERVICE_ADDR}
-  customer:
-    host: ${CUSTOMER_SERVICE_ADDR}
-  order:
-    host: ${ORDER_SERVICE_ADDR}
+  client:
+    product: ${PRODUCT_SERVICE_ADDR}
+    customer: ${CUSTOMER_SERVICE_ADDR}
+    order: ${ORDER_SERVICE_ADDR}
