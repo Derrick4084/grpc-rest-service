@@ -17,7 +17,7 @@ public class ProductGrpcClient {
 
     private final ProductServiceGrpc.ProductServiceBlockingStub stub;
 
-    public ProductGrpcClient(@Value("${grpc.client.product}") String host) {
+    public ProductGrpcClient(@Value("${grpc.client.product.address}") String host) {
 
         ManagedChannel channel = ManagedChannelBuilder
                 .forTarget(host)

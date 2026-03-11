@@ -3,8 +3,15 @@ server:
 spring:
   application:
     name: http-rest-svc
+
 grpc:
   client:
-    product: ${PRODUCT_SERVICE_ADDR}
-    customer: ${CUSTOMER_SERVICE_ADDR}
-    order: ${ORDER_SERVICE_ADDR}
+    product:
+      address: static://${PRODUCT_SERVICE_ADDR:grpc-product-svc}:${GRPC_PORT}
+      negotiationType: plaintext
+    customer:
+      address: static://${CUSTOMER_SERVICE_ADDR:grpc-customer-svc}:${GRPC_PORT}
+      negotiationType: plaintext
+    order:
+      address: static://${ORDER_SERVICE_ADDR:grpc-order-svc}:${GRPC_PORT}
+      negotiationType: plaintext
