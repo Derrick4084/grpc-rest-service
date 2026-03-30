@@ -2,9 +2,8 @@ package com.derocode.grpc_rest_service.clients;
 
 
 
-import com.derocode.order.OrderRequest;
-import com.derocode.order.OrderResponse;
-import com.derocode.order.OrderServiceGrpc;
+import com.derocode.grpc_rest_service.http.CreateOrderHttpRequest;
+import com.derocode.order.*;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import lombok.extern.slf4j.Slf4j;
@@ -29,8 +28,12 @@ public class OrderGrpcClient {
 
     }
 
-    public OrderResponse createOrder(OrderRequest request) {
+    public CreateOrderResponse createOrder(CreateOrderRequest request) {
         return stub.createOrder(request);
+    }
+
+    public OrderResponse getOrder(OrderRequest request) {
+        return stub.getOrder(request);
     }
 
 }

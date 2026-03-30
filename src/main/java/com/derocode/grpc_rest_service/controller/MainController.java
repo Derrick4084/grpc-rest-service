@@ -8,7 +8,8 @@ import com.derocode.grpc_rest_service.clients.OrderGrpcClient;
 import com.derocode.grpc_rest_service.clients.ProductGrpcClient;
 import com.derocode.grpc_rest_service.http.*;
 import com.derocode.grpc_rest_service.mapper.LombokMapperImpl;
-import com.derocode.order.OrderProductRequest;
+import com.derocode.order.CreateOrderRequest;
+import com.derocode.order.CreateOrderResponse;
 import com.derocode.order.OrderRequest;
 import com.derocode.order.OrderResponse;
 import com.derocode.product.AddProductRequest;
@@ -17,8 +18,6 @@ import com.derocode.product.ProductResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -76,13 +75,26 @@ public class MainController {
     }
 
     @PostMapping("/api/order/create")
-    public ResponseEntity<OrderHttpResponse> createOrder(@RequestBody CreateOrderHttpRequest message) {
+    public ResponseEntity<CreateOrderHttpResponse> createOrder(@RequestBody CreateOrderHttpRequest message) {
 
-        OrderRequest orderRequest = lombokMapper.orderHttpRequestToGrpc(message);
-        OrderResponse orderResponse = orderGrpcClient.createOrder(orderRequest);
-        OrderHttpResponse httpResponse = lombokMapper.orderResponseToHttp(orderResponse);
+        CreateOrderRequest createOrderRequest = lombokMapper.toCreateOrderRequest(message);
+        CreateOrderResponse createOrderResponse = orderGrpcClient.createOrder(createOrderRequest);
+
+        CreateOrderHttpResponse httpResponse = lombokMapper.toCreateOrderHttpResponse(createOrderResponse);
         return ResponseEntity.ok(httpResponse);
 
+
+    }
+
+    @PostMapping("/api/order/find")
+    public ResponseEntity<GetOrderHttpResponse> findOrder(@RequestBody GetOrderHttpRequest message) {
+
+        OrderResponse orderResponse = orderGrpcClient.getOrder(
+                OrderRequest.newBuilder().setId(message.getId()).build()
+        );
+
+        GetOrderHttpResponse httpResponse = lombokMapper.toGetOrderHttpResponse(orderResponse);
+        return ResponseEntity.ok(httpResponse);
 
     }
 }

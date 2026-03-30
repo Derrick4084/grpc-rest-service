@@ -13,5 +13,5 @@ public class CreateOrderHttpRequest {
     private String reference;
     private String paymentMethod;
     private String customerId;
-    private List<OrderItemHttpRequest> products;
+    private List<OrderProductHttpRequest> products;
 }

@@ -5,17 +5,24 @@ option java_package="com.derocode.order";
 option java_multiple_files=true;
 option java_outer_classname="OrderProto";
 
-message OrderCustomerAddress{
-  optional string street=1;
-  optional string houseNumber=2;
-  optional int64 zipCode=3;
+// Enum for order payment method
+enum PaymentMethod {
+  PAYPAL=0;
+  CREDIT_CARD=1;
+  VISA_CARD=2;
+  MASTER_CARD=3;
+  AMERICAN_EXPRESS=4;
+  DISCOVER_CARD=5;
+  APPLE_PAY=6;
+  GOOGLE_PAY=7;
+  AMAZON_PAY=8;
+  BITCOIN=9;
 }
 
+// Request and response for customer assigned to order
 message OrderCustomerRequest{
-  optional string id=1;
+  string id=1;
 }
-
-
 message OrderCustomerResponse{
   optional string id=1;
   optional string firstName=2;
@@ -23,7 +30,16 @@ message OrderCustomerResponse{
   optional string email=4;
   optional OrderCustomerAddress address=5;
 }
+message OrderCustomerAddress{
+  optional string street=1;
+  optional string houseNumber=2;
+  optional int64 zipCode=3;
+}
 
+// Request and return for find order by Id
+message OrderRequest {
+  int32 id=1;
+}
 message OrderResponse {
   optional int32 orderId=1;
   optional string reference=2;
@@ -31,49 +47,50 @@ message OrderResponse {
   optional string paymentMethod=4;
   optional string customerId=5;
   optional string orderDate=6;
-
+  optional string status=7;
+  repeated OrderProductResponse products=8;
+}
+message OrderProductResponse {
+  optional int32 productId=1;
+  optional string name=2;
+  optional double price=3;
+  optional double quantity=4;
 }
 
-enum PaymentMethod {
-    PAYPAL=0;
-    CREDIT_CARD=1;
-    VISA_CARD=2;
-    MASTER_CARD=3;
-    AMERICAN_EXPRESS=4;
-    DISCOVER_CARD=5;
-    APPLE_PAY=6;
-    GOOGLE_PAY=7;
-    AMAZON_PAY=8;
-    BITCOIN=9;
-  }
-
-
-message OrderProductRequest {
-  int32 id=1;
+// Request and response for creating an order
+message CreateOrderProductRequest {
+  int32 productId=1;
   double quantity=2;
 }
-
-message OrderProductResponse {
-  int32 id=1;
-  string name=2;
-  string description=3;
-  double price=4;
-  double quantity=5;
-}
-
-message OrderRequest {
+message CreateOrderRequest {
   string reference=1;
-  string paymentMethod=3;
-  string customerId=4;
-  repeated OrderProductRequest products=5;
+  string paymentMethod=2;
+  string customerId=3;
+  repeated CreateOrderProductRequest products=4;
+}
+message CreateOrderResponse {
+  optional int32 orderId=1;
+  optional string reference=2;
+  optional double totalAmount=3;
+  optional string paymentMethod=4;
+  optional string customerId=5;
+  optional string orderDate=6;
+  optional string status=7;
+  repeated CreateOrderProductResponse products=8;
+}
+message CreateOrderProductResponse {
+  optional string name=1;
+  optional double price=2;
+  optional double quantity=3;
 }
 
 message OrderConfirmationResponse {
-  int32 id=1;
+  optional int32 id=1;
 }
 
 service OrderService {
-  rpc CreateOrder(OrderRequest) returns (OrderResponse);
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
+  rpc GetOrder(OrderRequest) returns (OrderResponse);
 }
 
 

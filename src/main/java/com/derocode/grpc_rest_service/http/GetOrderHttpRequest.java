@@ -1,5 +1,6 @@
 package com.derocode.grpc_rest_service.http;
 
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -7,7 +8,6 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class OrderItemHttpRequest {
+public class GetOrderHttpRequest {
     private Integer id;
-    private Integer quantity;
 }
