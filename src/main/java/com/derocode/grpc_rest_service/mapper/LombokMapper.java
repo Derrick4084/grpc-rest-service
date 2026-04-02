@@ -9,9 +9,9 @@ import com.derocode.order.CreateOrderResponse;
 import com.derocode.order.OrderResponse;
 import com.derocode.product.AddProductRequest;
 import com.derocode.product.ProductResponse;
+import org.jspecify.annotations.NonNull;
 import org.mapstruct.CollectionMappingStrategy;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
 import java.util.List;
@@ -27,7 +27,7 @@ public interface LombokMapper {
 
     AddCustomerRequest customerHttpRequestToGrpc(AddCustomerHttpRequest request);
 
-    default GetOrderHttpResponse toGetOrderHttpResponse(OrderResponse orderResponse){
+    default GetOrderHttpResponse toGetOrderHttpResponse(@NonNull OrderResponse orderResponse){
         List<OrderProductHttpResponse> products = orderResponse.getProductsList()
                 .stream().map(product -> new OrderProductHttpResponse(
                         product.getName(),
@@ -38,6 +38,7 @@ public interface LombokMapper {
         return new GetOrderHttpResponse(
                 orderResponse.getOrderId(),
                 orderResponse.getReference(),
+                orderResponse.getStatus(),
                 orderResponse.getTotalAmount(),
                 orderResponse.getPaymentMethod(),
                 orderResponse.getCustomerId(),
@@ -47,7 +48,7 @@ public interface LombokMapper {
     };
 
 
-    default CreateOrderHttpResponse toCreateOrderHttpResponse(CreateOrderResponse createOrderResponse) {
+    default CreateOrderHttpResponse toCreateOrderHttpResponse(@NonNull CreateOrderResponse createOrderResponse) {
         List<OrderProductHttpResponse> products = createOrderResponse.getProductsList()
                 .stream().map(product -> new OrderProductHttpResponse(
                         product.getName(),
@@ -57,18 +58,19 @@ public interface LombokMapper {
                 .toList();
 
         return new CreateOrderHttpResponse(
-               createOrderResponse.getOrderId(),
-               createOrderResponse.getReference(),
-               createOrderResponse.getTotalAmount(),
-               createOrderResponse.getPaymentMethod(),
-               createOrderResponse.getCustomerId(),
-               createOrderResponse.getOrderDate(),
+                createOrderResponse.getOrderId(),
+                createOrderResponse.getReference(),
+                createOrderResponse.getStatus(),
+                createOrderResponse.getTotalAmount(),
+                createOrderResponse.getPaymentMethod(),
+                createOrderResponse.getCustomerId(),
+                createOrderResponse.getOrderDate(),
                 products
        );
     };
 
 
-    default CreateOrderRequest toCreateOrderRequest(CreateOrderHttpRequest request) {
+    default CreateOrderRequest toCreateOrderRequest(@NonNull CreateOrderHttpRequest request) {
 
         CreateOrderRequest.Builder builder = CreateOrderRequest.newBuilder()
                 .setCustomerId(request.getCustomerId())
@@ -84,6 +86,5 @@ public interface LombokMapper {
         return builder.build();
 
     }
-
 
 }

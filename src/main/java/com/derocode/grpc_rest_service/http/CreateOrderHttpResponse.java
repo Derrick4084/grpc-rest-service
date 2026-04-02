@@ -12,6 +12,7 @@ import java.util.List;
 public class CreateOrderHttpResponse {
     private Integer orderId;
     private String reference;
+    private String status;
     private Double totalAmount;
     private String paymentMethod;
     private String customerId;
