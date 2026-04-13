@@ -34,7 +34,7 @@ public class ProductGrpcClient {
                 .forTarget(host)
                 .defaultServiceConfig(Map.of(
                         "methodConfig", List.of(Map.of(
-                                "name", List.of(Map.of("service","com.derocode.product.ProductService")),
+                                "name", List.of(Map.of("service","product.ProductService")),
                                 "retryPolicy", Map.of(
                                         "maxAttempts", 5,
                                         "initialBackoff", "0.5s",
