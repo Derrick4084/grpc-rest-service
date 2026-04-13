@@ -1,5 +1,6 @@
 package com.derocode.grpc_rest_service.mapper;
 
+import com.derocode.customer.CustomerResponseAddress;
 import com.derocode.customer.AddCustomerRequest;
 import com.derocode.customer.CustomerResponse;
 import com.derocode.grpc_rest_service.http.*;
@@ -9,9 +10,13 @@ import com.derocode.order.CreateOrderResponse;
 import com.derocode.order.OrderResponse;
 import com.derocode.product.AddProductRequest;
 import com.derocode.product.ProductResponse;
+import com.derocode.shipping.CreateShipmentRequest;
+import com.derocode.shipping.CreateShipmentResponse;
+import com.derocode.shipping.GetShipmentResponse;
 import org.jspecify.annotations.NonNull;
 import org.mapstruct.CollectionMappingStrategy;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
 import java.util.List;
@@ -23,7 +28,20 @@ public interface LombokMapper {
 
     AddProductRequest productRequestToGrpc(AddProductHttpRequest request);
 
+    GetShipmentHttpResponse shipmentResponseToHttp(GetShipmentResponse response);
+
+    CreateShipmentRequest shipmentCreateHttpRequestToRequest(CreateShipmentHttpRequest createShipmentHttpRequest);
+
+    CreateShipmentHttpResponse shipmentCreateResponseToHttp(CreateShipmentResponse createShipmentResponse);
+
+
+    Address toAddress(CustomerResponseAddress proto);
+    List<Address> toAddressList(List<CustomerResponseAddress> protoList);
+
+    @Mapping(target = "addresses", expression = "java(toAddressList(response.getAddressesList()))")
     CustomerHttpResponse customerResponseToHttp(CustomerResponse response);
+
+    List<CustomerHttpResponse> toHttpResponseList(List<CustomerResponse> responses);
 
     AddCustomerRequest customerHttpRequestToGrpc(AddCustomerHttpRequest request);
 
@@ -86,5 +104,4 @@ public interface LombokMapper {
         return builder.build();
 
     }
-
 }

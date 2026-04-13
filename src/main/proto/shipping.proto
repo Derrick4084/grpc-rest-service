@@ -1,0 +1,73 @@
+syntax = "proto3";
+
+package shipping;
+
+option java_multiple_files = true;
+option java_package = "com.derocode.shipping";
+option java_outer_classname = "ShippingProto";
+
+enum ShippingMethod {
+  STANDARD=0;
+  EXPRESS=1;
+  OVERNIGHT=2;
+}
+enum ShippingCarrier {
+  FEDEX=0;
+  DHL=1;
+  UPS=2;
+  USPS=3;
+  AMAZON_LOGISTICS=4;
+  ON_TRAC=5;
+  UBER_EATS=6;
+  DOORDASH=7;
+  POST_MATES=8;
+  XPO_LOGISTICS=9;
+  OLD_DOMINION=10;
+  ESTES=11;
+  OTHER=12;
+}
+
+message CreateShipmentRequest {
+  int64 orderId=1;
+  string customerId=2;
+  ShippingMethod shippingMethod=3;
+  ShippingCarrier carrier=4;
+}
+
+message GetShipmentRequest {
+  int64 id=1;
+}
+
+message CreateShipmentResponse {
+  int64 id=1;
+  int64 orderId=2;
+  string status=3;
+  string trackingNumber=4;
+  string shippingMethod=5;
+  string carrier=6;
+  string estimatedDeliveryDate=7;
+}
+
+message GetShipmentResponse {
+  optional int64 id=1;
+  optional int64 orderId=2;
+  optional string status=3;
+  optional string trackingNumber=4;
+  optional string shippingMethod=5;
+  optional string carrier=6;
+  optional string shippedAt=7;
+  optional string estimatedDeliveryDate=8;
+  optional string deliveredAt=9;
+  optional string recipientName=10;
+  optional string addressLine1=11;
+  optional string city=12;
+  optional string state=13;
+  optional string postalCode=14;
+}
+
+service ShippingService {
+
+  rpc CreateShipment(CreateShipmentRequest) returns (CreateShipmentResponse);
+  rpc GetShipment(GetShipmentRequest) returns (GetShipmentResponse);
+
+}

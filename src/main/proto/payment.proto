@@ -20,28 +20,31 @@ enum RequestPaymentMethod {
   BITCOIN=9;
 }
 
-message PaymentRequest {
-  double amount=2;
-  string paymentMethod=3;
-  int32 orderId=4;
-  string orderReference=5;
-  string customerFirstName=6;
-  string customerLastName=7;
-  string customerEmail=8;
+message GetPaymentRequest {
+  int64 id=1;
+}
 
+message PaymentRequest {
+  double amount=1;
+  string paymentMethod=2;
+  int32 orderId=3;
+  string orderReference=4;
+  string customerFirstName=5;
+  string customerLastName=6;
+  string customerEmail=7;
 }
 
 message PaymentResponse {
-  int32 id=1;
-  double amount=2;
-  string paymentMethod=3;
-  int32 orderId=4;
-  string orderReference=5;
-  google.protobuf.Timestamp paymentDate=6;
+  optional int32 id=1;
+  optional double amount=2;
+  optional string paymentMethod=3;
+  optional string status=4;
+  optional int32 orderId=5;
+  optional string orderReference=6;
+  optional google.protobuf.Timestamp paymentDate=7;
 }
-
 
 service PaymentService {
   rpc CreatePayment(PaymentRequest) returns (PaymentResponse);
-
+  rpc GetPayment(GetPaymentRequest) returns (PaymentResponse);
 }

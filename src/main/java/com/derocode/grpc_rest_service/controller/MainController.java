@@ -6,6 +6,7 @@ import com.derocode.customer.CustomerResponse;
 import com.derocode.grpc_rest_service.clients.CustomerGrpcClient;
 import com.derocode.grpc_rest_service.clients.OrderGrpcClient;
 import com.derocode.grpc_rest_service.clients.ProductGrpcClient;
+import com.derocode.grpc_rest_service.clients.ShippingGrpcClient;
 import com.derocode.grpc_rest_service.http.*;
 import com.derocode.grpc_rest_service.mapper.LombokMapperImpl;
 import com.derocode.order.CreateOrderRequest;
@@ -15,6 +16,10 @@ import com.derocode.order.OrderResponse;
 import com.derocode.product.AddProductRequest;
 import com.derocode.product.ProductRequest;
 import com.derocode.product.ProductResponse;
+import com.derocode.shipping.CreateShipmentRequest;
+import com.derocode.shipping.CreateShipmentResponse;
+import com.derocode.shipping.GetShipmentRequest;
+import com.derocode.shipping.GetShipmentResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,11 +32,17 @@ public class MainController {
     private final ProductGrpcClient productGrpcClient;
     private final CustomerGrpcClient customerGrpcClient;
     private final OrderGrpcClient orderGrpcClient;
+    private final ShippingGrpcClient shippingGrpcClient;
     private final LombokMapperImpl lombokMapper;
 
-    public MainController(ProductGrpcClient productGrpcClient, CustomerGrpcClient customerGrpcClient, OrderGrpcClient orderGrpcClient, LombokMapperImpl lombokMapper) {
+    private Long intToLong(Integer value) {
+        return value != null ? value.longValue() : null;
+    }
+
+    public MainController(ProductGrpcClient productGrpcClient, CustomerGrpcClient customerGrpcClient, ShippingGrpcClient shippingGrpcClient, OrderGrpcClient orderGrpcClient, LombokMapperImpl lombokMapper) {
         this.productGrpcClient = productGrpcClient;
         this.customerGrpcClient = customerGrpcClient;
+        this.shippingGrpcClient = shippingGrpcClient;
         this.orderGrpcClient = orderGrpcClient;
         this.lombokMapper = lombokMapper;
     }
@@ -76,25 +87,38 @@ public class MainController {
 
     @PostMapping("/api/order/create")
     public ResponseEntity<CreateOrderHttpResponse> createOrder(@RequestBody CreateOrderHttpRequest message) {
-
         CreateOrderRequest createOrderRequest = lombokMapper.toCreateOrderRequest(message);
         CreateOrderResponse createOrderResponse = orderGrpcClient.createOrder(createOrderRequest);
-
         CreateOrderHttpResponse httpResponse = lombokMapper.toCreateOrderHttpResponse(createOrderResponse);
         return ResponseEntity.ok(httpResponse);
-
-
     }
 
     @PostMapping("/api/order/find")
     public ResponseEntity<GetOrderHttpResponse> findOrder(@RequestBody GetOrderHttpRequest message) {
-
         OrderResponse orderResponse = orderGrpcClient.getOrder(
                 OrderRequest.newBuilder().setId(message.getId()).build()
         );
-
         GetOrderHttpResponse httpResponse = lombokMapper.toGetOrderHttpResponse(orderResponse);
         return ResponseEntity.ok(httpResponse);
 
     }
+
+    @PostMapping("api/shipment/find")
+    public ResponseEntity<GetShipmentHttpResponse> findShipment(@RequestBody GetShipmentHttpRequest request) {
+        GetShipmentRequest shipmentRequest = GetShipmentRequest.newBuilder()
+                .setId(intToLong(request.getId()))
+                .build();
+        GetShipmentResponse shipmentResponse = shippingGrpcClient.getShipment(shipmentRequest);
+        GetShipmentHttpResponse response = lombokMapper.shipmentResponseToHttp(shipmentResponse);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("api/shipment/create")
+    public ResponseEntity<CreateShipmentHttpResponse> createShipment(@RequestBody CreateShipmentHttpRequest request) {
+        CreateShipmentRequest createShipmentRequest = lombokMapper.shipmentCreateHttpRequestToRequest(request);
+        CreateShipmentResponse response = shippingGrpcClient.createShipment(createShipmentRequest);
+        CreateShipmentHttpResponse httpResponse = lombokMapper.shipmentCreateResponseToHttp(response);
+        return ResponseEntity.ok(httpResponse);
+    }
+
 }

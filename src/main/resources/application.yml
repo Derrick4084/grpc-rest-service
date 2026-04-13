@@ -15,3 +15,6 @@ grpc:
     order:
       address: static://${ORDER_SERVICE_ADDR:grpc-order-svc}:${GRPC_PORT}
       negotiationType: plaintext
+    shipping:
+      address: static://${SHIPPING_SERVICE_ADDR:grpc-shipping-svc}:${GRPC_PORT}
+      negotiationType: plaintext
