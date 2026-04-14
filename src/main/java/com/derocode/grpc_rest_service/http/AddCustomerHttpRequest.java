@@ -14,5 +14,5 @@ public class AddCustomerHttpRequest {
     private String firstName;
     private String lastName;
     private String email;
-    private List<Address> address;
+    private List<Address> addresses;
 }
