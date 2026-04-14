@@ -69,8 +69,13 @@ public class MainController {
     @PostMapping("/api/customer/add")
     public ResponseEntity<CustomerHttpResponse> addCustomer(@RequestBody AddCustomerHttpRequest message) {
         AddCustomerRequest addCustomerRequest = lombokMapper.customerHttpRequestToGrpc(message);
+
+        log.info("This is customer request {}", addCustomerRequest);
+
         CustomerResponse customerResponse = customerGrpcClient.addCustomer(addCustomerRequest);
         CustomerHttpResponse httpResponse = lombokMapper.customerResponseToHttp(customerResponse);
+
+        log.info("This is CustomerHttpResponse {}", httpResponse);
         return ResponseEntity.ok(httpResponse);
     }
 
