@@ -7,10 +7,20 @@ import com.derocode.grpc_rest_service.clients.CustomerGrpcClient;
 import com.derocode.grpc_rest_service.clients.OrderGrpcClient;
 import com.derocode.grpc_rest_service.clients.ProductGrpcClient;
 import com.derocode.grpc_rest_service.clients.ShippingGrpcClient;
-import com.derocode.grpc_rest_service.http.*;
-import com.derocode.grpc_rest_service.mapper.LombokMapperImpl;
+import com.derocode.grpc_rest_service.http.customer.AddCustomerHttpRequest;
+import com.derocode.grpc_rest_service.http.customer.GetCustomerHttpRequest;
+import com.derocode.grpc_rest_service.http.customer.CustomerHttpResponse;
+import com.derocode.grpc_rest_service.http.order.CreateOrderHttpRequest;
+import com.derocode.grpc_rest_service.http.order.GetOrderHttpRequest;
+import com.derocode.grpc_rest_service.http.order.OrderHttpResponse;
+import com.derocode.grpc_rest_service.http.product.AddProductHttpRequest;
+import com.derocode.grpc_rest_service.http.product.GetProductHttpRequest;
+import com.derocode.grpc_rest_service.http.product.ProductHttpResponse;
+import com.derocode.grpc_rest_service.http.shipping.CreateShipmentHttpRequest;
+import com.derocode.grpc_rest_service.http.shipping.GetShipmentHttpRequest;
+import com.derocode.grpc_rest_service.http.shipping.ShipmentHttpResponse;
+import com.derocode.grpc_rest_service.mapper.*;
 import com.derocode.order.CreateOrderRequest;
-import com.derocode.order.CreateOrderResponse;
 import com.derocode.order.OrderRequest;
 import com.derocode.order.OrderResponse;
 import com.derocode.product.AddProductRequest;
@@ -23,7 +33,6 @@ import com.derocode.shipping.GetShipmentResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.util.Map;
 
 @Slf4j
 @RestController
@@ -33,96 +42,102 @@ public class MainController {
     private final CustomerGrpcClient customerGrpcClient;
     private final OrderGrpcClient orderGrpcClient;
     private final ShippingGrpcClient shippingGrpcClient;
-    private final LombokMapperImpl lombokMapper;
+
+
+    private final ProductMapperImpl productMapper;
+    private final CustomerMapperImpl customerMapper;
+    private final OrderMapperImpl orderMapper;
+    private final ShipmentMapperImpl shipmentMapper;
 
     private Long intToLong(Integer value) {
         return value != null ? value.longValue() : null;
     }
 
-    public MainController(ProductGrpcClient productGrpcClient, CustomerGrpcClient customerGrpcClient, ShippingGrpcClient shippingGrpcClient, OrderGrpcClient orderGrpcClient, LombokMapperImpl lombokMapper) {
+    public MainController(ProductGrpcClient productGrpcClient, CustomerGrpcClient customerGrpcClient, ShippingGrpcClient shippingGrpcClient, OrderGrpcClient orderGrpcClient, ProductMapperImpl productMapper, CustomerMapperImpl customerMapper, OrderMapperImpl orderMapper, ShipmentMapperImpl shipmentMapper) {
         this.productGrpcClient = productGrpcClient;
         this.customerGrpcClient = customerGrpcClient;
         this.shippingGrpcClient = shippingGrpcClient;
         this.orderGrpcClient = orderGrpcClient;
-        this.lombokMapper = lombokMapper;
+        this.productMapper = productMapper;
+        this.customerMapper = customerMapper;
+        this.orderMapper = orderMapper;
+        this.shipmentMapper = shipmentMapper;
     }
 
     @PostMapping ("/api/product/find")
-    public ResponseEntity<ProductHttpResponse> getProduct(@RequestBody Map<String, Integer>  message) {
-        ProductRequest request = ProductRequest.newBuilder()
-                .setId(message.get("id"))
+    public ResponseEntity<ProductHttpResponse> getProduct(@RequestBody GetProductHttpRequest request) {
+        ProductRequest productRequest = ProductRequest.newBuilder()
+                .setId(request.getId())
                 .build();
-        ProductResponse response = productGrpcClient.getProductBId(request);
-        ProductHttpResponse record = lombokMapper.productResponseToHttp(response);
-        return ResponseEntity.ok(record);
+        ProductResponse response = productGrpcClient.getProductBId(productRequest);
+        ProductHttpResponse productHttpResponse = productMapper.protoToHttpGet(response);
+        return ResponseEntity.ok(productHttpResponse);
     }
 
     @PostMapping("/api/product/add")
-    public ResponseEntity<ProductHttpResponse> addProduct(@RequestBody AddProductHttpRequest message) {
-        AddProductRequest request = lombokMapper.productRequestToGrpc(message);
-        ProductResponse response = productGrpcClient.addProduct(request);
-        ProductHttpResponse httpResponse = lombokMapper.productResponseToHttp(response);
+    public ResponseEntity<ProductHttpResponse> addProduct(@RequestBody AddProductHttpRequest request) {
+        AddProductRequest addProductRequest = productMapper.httpToProtoAdd(request);
+        ProductResponse productResponse = productGrpcClient.addProduct(addProductRequest);
+        ProductHttpResponse httpResponse = productMapper.protoToHttpAdd(productResponse);
         return ResponseEntity.ok(httpResponse);
 
     }
 
-    @PostMapping("/api/customer/add")
-    public ResponseEntity<CustomerHttpResponse> addCustomer(@RequestBody AddCustomerHttpRequest message) {
-        AddCustomerRequest addCustomerRequest = lombokMapper.customerHttpRequestToGrpc(message);
 
+    @PostMapping("/api/customer/add")
+    public ResponseEntity<CustomerHttpResponse> addCustomer(@RequestBody AddCustomerHttpRequest request) {
+
+        AddCustomerRequest addCustomerRequest = customerMapper.httpToProtoAdd(request);
         log.info("This is customer request {}", addCustomerRequest);
 
         CustomerResponse customerResponse = customerGrpcClient.addCustomer(addCustomerRequest);
-        CustomerHttpResponse httpResponse = lombokMapper.customerResponseToHttp(customerResponse);
+        CustomerHttpResponse httpResponse = customerMapper.protoToHttpAdd(customerResponse);
 
         log.info("This is CustomerHttpResponse {}", httpResponse);
         return ResponseEntity.ok(httpResponse);
     }
 
     @PostMapping("/api/customer/find")
-    public ResponseEntity<CustomerHttpResponse> getCustomer(@RequestBody Map<String, String> request) {
-        CustomerRequest customerRequest = CustomerRequest.newBuilder()
-                .setId(request.get("id"))
-                .build();
+    public ResponseEntity<CustomerHttpResponse> getCustomer(@RequestBody GetCustomerHttpRequest request) {
+        CustomerRequest customerRequest = customerMapper.httpToProtoGet(request);
         CustomerResponse customerResponse = customerGrpcClient.getCustomerById(customerRequest);
-        CustomerHttpResponse customerHttpResponse = lombokMapper.customerResponseToHttp(customerResponse);
+        CustomerHttpResponse customerHttpResponse = customerMapper.protoToHttpAdd(customerResponse);
         return ResponseEntity.ok(customerHttpResponse);
-
     }
 
     @PostMapping("/api/order/create")
-    public ResponseEntity<CreateOrderHttpResponse> createOrder(@RequestBody CreateOrderHttpRequest message) {
-        CreateOrderRequest createOrderRequest = lombokMapper.toCreateOrderRequest(message);
-        CreateOrderResponse createOrderResponse = orderGrpcClient.createOrder(createOrderRequest);
-        CreateOrderHttpResponse httpResponse = lombokMapper.toCreateOrderHttpResponse(createOrderResponse);
+    public ResponseEntity<OrderHttpResponse> createOrder(@RequestBody CreateOrderHttpRequest request) {
+        CreateOrderRequest createOrderRequest = orderMapper.httpToProtoCreate(request);
+        OrderResponse orderResponse = orderGrpcClient.createOrder(createOrderRequest);
+        OrderHttpResponse httpResponse = orderMapper.protoToHttpCreate(orderResponse);
         return ResponseEntity.ok(httpResponse);
     }
 
     @PostMapping("/api/order/find")
-    public ResponseEntity<GetOrderHttpResponse> findOrder(@RequestBody GetOrderHttpRequest message) {
+    public ResponseEntity<OrderHttpResponse> findOrder(@RequestBody GetOrderHttpRequest request) {
         OrderResponse orderResponse = orderGrpcClient.getOrder(
-                OrderRequest.newBuilder().setId(message.getId()).build()
+                OrderRequest.newBuilder().setId(request.getId()).build()
         );
-        GetOrderHttpResponse httpResponse = lombokMapper.toGetOrderHttpResponse(orderResponse);
+        OrderHttpResponse httpResponse = orderMapper.protoToHttpGet(orderResponse);
         return ResponseEntity.ok(httpResponse);
 
     }
 
     @PostMapping("api/shipment/find")
-    public ResponseEntity<GetShipmentHttpResponse> findShipment(@RequestBody GetShipmentHttpRequest request) {
+    public ResponseEntity<ShipmentHttpResponse> findShipment(@RequestBody GetShipmentHttpRequest request) {
         GetShipmentRequest shipmentRequest = GetShipmentRequest.newBuilder()
                 .setId(intToLong(request.getId()))
                 .build();
         GetShipmentResponse shipmentResponse = shippingGrpcClient.getShipment(shipmentRequest);
-        GetShipmentHttpResponse response = lombokMapper.shipmentResponseToHttp(shipmentResponse);
+        ShipmentHttpResponse response = shipmentMapper.protoToHttpGet(shipmentResponse);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("api/shipment/create")
-    public ResponseEntity<CreateShipmentHttpResponse> createShipment(@RequestBody CreateShipmentHttpRequest request) {
-        CreateShipmentRequest createShipmentRequest = lombokMapper.shipmentCreateHttpRequestToRequest(request);
+    public ResponseEntity<ShipmentHttpResponse> createShipment(@RequestBody CreateShipmentHttpRequest request) {
+        CreateShipmentRequest createShipmentRequest = shipmentMapper.httpToProtoCreate(request);
         CreateShipmentResponse response = shippingGrpcClient.createShipment(createShipmentRequest);
-        CreateShipmentHttpResponse httpResponse = lombokMapper.shipmentCreateResponseToHttp(response);
+        ShipmentHttpResponse httpResponse = shipmentMapper.protoToHttpCreate(response);
         return ResponseEntity.ok(httpResponse);
     }
 

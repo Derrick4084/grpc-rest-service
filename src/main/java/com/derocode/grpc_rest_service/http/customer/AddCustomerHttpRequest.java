@@ -1,4 +1,4 @@
-package com.derocode.grpc_rest_service.http;
+package com.derocode.grpc_rest_service.http.customer;
 
 
 import lombok.AllArgsConstructor;
@@ -14,5 +14,7 @@ public class AddCustomerHttpRequest {
     private String firstName;
     private String lastName;
     private String email;
-    private List<Address> addresses;
+    private List<CustomerHttpAddress> addresses;
 }
+
+

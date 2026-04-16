@@ -1,4 +1,4 @@
-package com.derocode.grpc_rest_service.http;
+package com.derocode.grpc_rest_service.http.shipping;
 
 
 import lombok.AllArgsConstructor;
@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CreateShipmentHttpResponse {
+public class ShipmentHttpResponse {
     private Integer id;
     private Integer orderId;
     private String status;

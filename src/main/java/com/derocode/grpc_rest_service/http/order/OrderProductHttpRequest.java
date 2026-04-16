@@ -1,4 +1,4 @@
-package com.derocode.grpc_rest_service.http;
+package com.derocode.grpc_rest_service.http.order;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

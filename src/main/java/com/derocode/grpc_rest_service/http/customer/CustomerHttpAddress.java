@@ -1,4 +1,4 @@
-package com.derocode.grpc_rest_service.http;
+package com.derocode.grpc_rest_service.http.customer;
 
 
 import lombok.AllArgsConstructor;
@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class Address {
+public class CustomerHttpAddress {
     private String houseNumber;
     private String street;
     private String city;

@@ -1,4 +1,4 @@
-package com.derocode.grpc_rest_service.http;
+package com.derocode.grpc_rest_service.http.product;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -8,9 +8,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AddProductHttpRequest {
-    private int availableQuantity;
-    private String categoryName;
     private String name;
     private String description;
+    private int availableQuantity;
     private double price;
+    private String categoryName;
 }
