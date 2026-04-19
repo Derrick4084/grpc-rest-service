@@ -32,7 +32,7 @@ public interface CustomerMapper {
                 .toList();
         return AddCustomerRequest.newBuilder()
                 .setFirstName(request.getFirstName())
-                .setLastName(request.getFirstName())
+                .setLastName(request.getLastName())
                 .setEmail(request.getEmail())
                 .addAllAddresses(addresses)
                 .build();
