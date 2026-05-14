@@ -11,12 +11,12 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class OrderHttpResponse {
-    private Integer orderId;
+    private Long orderId;
     private String reference;
     private String status;
     private Double totalAmount;
     private String paymentMethod;
-    private String customerId;
+    private Long customerId;
     private String orderDate;
     private List<OrderProductHttpResponse> products;
 }

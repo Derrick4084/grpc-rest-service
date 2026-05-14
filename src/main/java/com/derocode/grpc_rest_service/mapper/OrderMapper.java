@@ -11,6 +11,7 @@ import org.mapstruct.CollectionMappingStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Mapper(componentModel = "spring",
@@ -22,7 +23,7 @@ public interface OrderMapper {
         List<OrderProductHttpResponse> products = orderResponse.getProductsList()
                 .stream().map(product -> new OrderProductHttpResponse(
                         product.getName(),
-                        product.getPrice(),
+                        BigDecimal.valueOf(product.getPrice()),
                         product.getQuantity()
                 ))
                 .toList();
@@ -46,7 +47,7 @@ public interface OrderMapper {
         List<OrderProductHttpResponse> products = createOrderResponse.getProductsList()
                 .stream().map(product -> new OrderProductHttpResponse(
                         product.getName(),
-                        product.getPrice(),
+                        BigDecimal.valueOf(product.getPrice()),
                         product.getQuantity()
                 ))
                 .toList();
@@ -67,7 +68,6 @@ public interface OrderMapper {
 
         CreateOrderRequest.Builder builder = CreateOrderRequest.newBuilder()
                 .setCustomerId(request.getCustomerId())
-                .setReference(request.getReference())
                 .setPaymentMethod(request.getPaymentMethod());
         List<CreateOrderProductRequest> products = request.getProducts()
                 .stream().map(item -> CreateOrderProductRequest

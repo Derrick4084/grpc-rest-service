@@ -12,6 +12,9 @@ FROM amazoncorretto:21-alpine
 # Install curl and CA certs
 RUN apk --no-cache add curl wget netcat-openbsd ca-certificates
 
+RUN mkdir -p /app/certs && \
+    curl -o /app/certs/rds-combined-ca-bundle.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
+
 # ARG PROFILE=dev
 ARG APP_VERSION=0.0.1
 

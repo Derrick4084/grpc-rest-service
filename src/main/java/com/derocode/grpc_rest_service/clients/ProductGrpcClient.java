@@ -1,12 +1,12 @@
 package com.derocode.grpc_rest_service.clients;
 
 
-import com.derocode.product.AddProductRequest;
-import com.derocode.product.ProductRequest;
-import com.derocode.product.ProductResponse;
-import com.derocode.product.ProductServiceGrpc;
+import com.derocode.grpc_rest_service.handlers.GrpcStatusException;
+import com.derocode.product.*;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
+import io.grpc.Status;
+import io.grpc.StatusRuntimeException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -51,12 +51,32 @@ public class ProductGrpcClient {
         this.stub = ProductServiceGrpc.newBlockingStub(managedChannel);
     }
 
-    public ProductResponse getProductBId(ProductRequest request) {
-        return stub.getProductById(request);
+    public ProductResponse getProductBId(ProductRequest request) throws GrpcStatusException {
+        try {
+            return stub.getProductById(request);
+        } catch (StatusRuntimeException e) {
+            throw new GrpcStatusException(e);
+        }
+
     }
 
-    public ProductResponse addProduct(AddProductRequest request) {
-        return stub.addProduct(request);
+    public ProductResponse getProductByName(ProductRequestByName request) throws GrpcStatusException {
+        try {
+            return stub.getProductByName(request);
+        } catch (StatusRuntimeException e) {
+            throw new GrpcStatusException(e);
+        }
+
     }
+
+    public ProductResponse addProduct(AddProductRequest request) throws GrpcStatusException {
+        try {
+            return stub.addProduct(request);
+        } catch (StatusRuntimeException e) {
+            throw new GrpcStatusException(e);
+        }
+
+    }
+
 
 }

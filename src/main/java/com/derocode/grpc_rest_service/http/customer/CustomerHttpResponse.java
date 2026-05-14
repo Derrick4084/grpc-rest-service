@@ -11,7 +11,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CustomerHttpResponse {
-    private String id;
+    private Long id;
     private String firstName;
     private String lastName;
     private String email;

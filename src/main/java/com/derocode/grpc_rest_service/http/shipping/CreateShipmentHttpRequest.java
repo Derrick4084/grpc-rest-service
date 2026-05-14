@@ -9,8 +9,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CreateShipmentHttpRequest {
-    private Integer orderId;
-    private String customerId;
+    private Long orderId;
+    private Long customerId;
     private String shippingMethod;
     private String carrier;
 }

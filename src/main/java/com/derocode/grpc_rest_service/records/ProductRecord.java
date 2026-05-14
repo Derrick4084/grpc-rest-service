@@ -1,12 +1,14 @@
 package com.derocode.grpc_rest_service.records;
 
+import java.math.BigDecimal;
+
 public record ProductRecord(
-    Integer id,
+    Long id,
     String name,
     String description,
     Double availableQuantity,
-    Double price,
-    Integer categoryId,
+    BigDecimal price,
+    Long categoryId,
     String categoryName
 ) {
 }

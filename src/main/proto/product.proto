@@ -28,6 +28,10 @@ message ProductRequest{
   optional int32 id=1;
 }
 
+message ProductRequestByName {
+  string productName=1;
+}
+
 message UpdateProductQuantityRequest {
   int32 id=1;
   double adjustedQty=2;
@@ -49,5 +53,7 @@ service ProductService{
   rpc AddProduct(AddProductRequest) returns (ProductResponse);
 
   rpc UpdateProductQty(UpdateProductQuantityRequest) returns (ProductResponse);
+
+  rpc GetProductByName(ProductRequestByName) returns (ProductResponse);
 
 }

@@ -1,7 +1,11 @@
 package com.derocode.grpc_rest_service.clients;
 
+import com.derocode.grpc_rest_service.handlers.GrpcStatusException;
+import com.derocode.product.ProductResponse;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
+import io.grpc.Status;
+import io.grpc.StatusRuntimeException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -17,9 +21,6 @@ import java.util.Map;
 @Component
 @Slf4j
 public class OrderGrpcClient {
-
-
-
 
     private final OrderServiceGrpc.OrderServiceBlockingStub stub;
 
@@ -54,12 +55,21 @@ public class OrderGrpcClient {
 
     }
 
-    public OrderResponse createOrder(CreateOrderRequest request) {
-        return stub.createOrder(request);
+    public OrderResponse createOrder(CreateOrderRequest request) throws GrpcStatusException {
+
+        try {
+            return stub.createOrder(request);
+        } catch (StatusRuntimeException e) {
+            throw new GrpcStatusException(e);
+        }
     }
 
-    public OrderResponse getOrder(OrderRequest request) {
-        return stub.getOrder(request);
+    public OrderResponse getOrder(OrderRequest request) throws GrpcStatusException {
+        try {
+            return stub.getOrder(request);
+        } catch (StatusRuntimeException e) {
+            throw new GrpcStatusException(e);
+        }
     }
 
 }

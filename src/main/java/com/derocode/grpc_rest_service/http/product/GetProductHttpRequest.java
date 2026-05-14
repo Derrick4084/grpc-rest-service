@@ -8,5 +8,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class GetProductHttpRequest {
-    private Integer id;
+    private Long id;
 }

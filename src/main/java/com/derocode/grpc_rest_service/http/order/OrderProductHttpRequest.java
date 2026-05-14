@@ -8,6 +8,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class OrderProductHttpRequest {
-    private Integer id;
-    private Integer quantity;
+    private Long id;
+    private Double quantity;
 }

@@ -8,6 +8,6 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class GetCustomerHttpRequest {
-    private String id;
+public class CustomerHttpRequestByEmail {
+    private String email;
 }

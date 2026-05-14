@@ -2,6 +2,7 @@ package com.derocode.grpc_rest_service.clients;
 
 
 
+import com.derocode.grpc_rest_service.handlers.GrpcStatusException;
 import com.derocode.shipping.ShippingServiceGrpc;
 import com.derocode.shipping.GetShipmentRequest;
 import com.derocode.shipping.GetShipmentResponse;
@@ -10,6 +11,8 @@ import com.derocode.shipping.CreateShipmentRequest;
 
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
+import io.grpc.Status;
+import io.grpc.StatusRuntimeException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -53,12 +56,22 @@ public class ShippingGrpcClient {
         this.stub = ShippingServiceGrpc.newBlockingStub(managedChannel);
     }
 
-    public GetShipmentResponse getShipment(GetShipmentRequest request) {
-        return stub.getShipment(request);
+    public GetShipmentResponse getShipment(GetShipmentRequest request) throws GrpcStatusException {
+        try {
+            return stub.getShipment(request);
+        } catch (StatusRuntimeException e) {
+            throw new GrpcStatusException(e);
+        }
+
     }
 
-    public CreateShipmentResponse createShipment(CreateShipmentRequest request) {
-        return stub.createShipment(request);
+    public CreateShipmentResponse createShipment(CreateShipmentRequest request) throws GrpcStatusException {
+        try {
+            return stub.createShipment(request);
+        } catch (StatusRuntimeException e) {
+            throw new GrpcStatusException(e);
+        }
+
     }
 
 }

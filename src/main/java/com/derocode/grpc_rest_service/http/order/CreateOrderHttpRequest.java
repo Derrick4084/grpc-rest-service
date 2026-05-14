@@ -10,8 +10,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CreateOrderHttpRequest {
-    private String reference;
     private String paymentMethod;
-    private String customerId;
+    private Long customerId;
     private List<OrderProductHttpRequest> products;
 }
