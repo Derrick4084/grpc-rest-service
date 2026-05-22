@@ -43,12 +43,23 @@ public class RoleSeeder implements ApplicationRunner {
 
     private void loadUser () {
         Role role = null;
-        User user = new User();
-        Optional<Role> entity = roleRepository.getRoleByName(RoleEnum.ADMIN);
-        if (entity.isPresent()) {
-            role = entity.get();
-            user.setRole(role);
+        User user = null;
+
+//        User user = new User();
+
+        Optional<User> user1 = userRepository.findByEmail("admin@example.com");
+        if(user1.isPresent()) {
+            System.out.println("User already exits");
+            return;
         }
+
+        Optional<Role> entity = roleRepository.getRoleByName(RoleEnum.ADMIN);
+        if (entity.isEmpty()) {
+            System.out.println("No role with that name");
+            return;
+        }
+
+        user = new User();
         user.setFirstName("Admin");
         user.setLastName("Admin");
         user.setEmail("admin@example.com");
