@@ -10,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import org.hibernate.dialect.lock.OptimisticEntityLockException;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -22,19 +24,22 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-public class RoleSeeder implements ApplicationListener<ContextRefreshedEvent> {
+public class RoleSeeder implements ApplicationRunner {
 
     private final RoleRepository roleRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder encoder;
 
     @Override
-    public void onApplicationEvent(@NonNull ContextRefreshedEvent event) {
+    public void run(ApplicationArguments args) throws Exception {
+
         this.loadRoles();
         this.loadUser();
+
+
     }
 
-    private void loadUser() {
+    private void loadUser () {
         Role role = null;
         User user = new User();
         Optional<Role> entity = roleRepository.getRoleByName(RoleEnum.ADMIN);
@@ -77,7 +82,6 @@ public class RoleSeeder implements ApplicationListener<ContextRefreshedEvent> {
             });
         });
     }
-
-
-
 }
+
+
