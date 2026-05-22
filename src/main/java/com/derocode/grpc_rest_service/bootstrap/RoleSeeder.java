@@ -7,6 +7,8 @@ import com.derocode.grpc_rest_service.models.User;
 import com.derocode.grpc_rest_service.repository.RoleRepository;
 import com.derocode.grpc_rest_service.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.apachecommons.CommonsLog;
+import lombok.extern.slf4j.Slf4j;
 import org.hibernate.dialect.lock.OptimisticEntityLockException;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +24,7 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
 
+@CommonsLog
 @Component
 @RequiredArgsConstructor
 public class RoleSeeder implements ApplicationRunner {
@@ -35,7 +38,6 @@ public class RoleSeeder implements ApplicationRunner {
 
         this.loadRoles();
         this.loadUser();
-
 
     }
 
@@ -54,9 +56,8 @@ public class RoleSeeder implements ApplicationRunner {
         try {
             userRepository.save(user);
         } catch (IllegalArgumentException | OptimisticLockingFailureException e) {
-            throw new RuntimeException("Problem saving user");
+            System.out.println("User already exists");
         }
-
     }
 
     private void loadRoles() {
@@ -76,7 +77,7 @@ public class RoleSeeder implements ApplicationRunner {
                 try {
                     roleRepository.save(roleToCreate);
                 } catch (IllegalArgumentException | OptimisticLockingFailureException e) {
-                    throw new RuntimeException("Problem saving role");
+                    System.out.println("Role already exists");
                 }
 
             });
