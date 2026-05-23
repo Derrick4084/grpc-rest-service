@@ -37,7 +37,7 @@ public class RoleSeeder implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
 
         this.loadRoles();
-        this.loadUser();
+//        this.loadUser();
 
     }
 
