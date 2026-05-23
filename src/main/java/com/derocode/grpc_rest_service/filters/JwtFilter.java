@@ -4,6 +4,7 @@ package com.derocode.grpc_rest_service.filters;
 import com.derocode.grpc_rest_service.services.JwtService;
 import com.derocode.grpc_rest_service.services.UserService;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -39,37 +40,49 @@ public class JwtFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull FilterChain filterChain) throws ServletException, IOException {
 
-        // Get Authorization header from request
-        String authHeader = request.getHeader("Authorization");
-        String token = null;
+        String path = request.getServletPath();
+        if (path.equals("/actuator/health") || path.equals("/authenticate")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
 
-        // Check header for Bearer key in Auth header
-        if (authHeader != null && authHeader.startsWith("Bearer")) {
+        try {
+            // Get Authorization header from request
+            String authHeader = request.getHeader("Authorization");
+            String token = null;
 
-            // Extract toke from header value
-            token = authHeader.substring(7);
+            // Check header for Bearer key in Auth header
+            if (authHeader != null && authHeader.startsWith("Bearer ")) {
 
-            // Extract username from token. in this case email is used for authentication
-            String usernameFromToken = jwtService.extractUserName(token);
-            // Get user details from database
-            UserDetails userDetails = context.getBean(UserService.class).loadUserByUsername(usernameFromToken);
+                // Extract toke from header value
+                token = authHeader.substring(7);
 
-            // Check if token is valid and if username is valid and extract roles from token
-            if(jwtService.validateTokenUsingUserDetails(token,userDetails) && SecurityContextHolder.getContext().getAuthentication() == null) {
-                Claims claims = jwtService.extractAllClaims(token);
-                List<String> roles = jwtService.extractRoles(claims);
-                List<GrantedAuthority> authorities = roles.stream()
-                        .map(role -> (GrantedAuthority) new SimpleGrantedAuthority(role))
-                        .toList();
+                // Extract username from token. in this case email is used for authentication
+                String usernameFromToken = jwtService.extractUserName(token);
+                // Get user details from database
+                UserDetails userDetails = context.getBean(UserService.class).loadUserByUsername(usernameFromToken);
 
-                // Create UsernamePasswordAuthenticationToken with information if authentication passed
-                UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
-                        claims.getSubject(),null, authorities);
+                // Check if token is valid and if username is valid and extract roles from token
+                if(jwtService.validateTokenUsingUserDetails(token,userDetails) && SecurityContextHolder.getContext().getAuthentication() == null) {
+                    Claims claims = jwtService.extractAllClaims(token);
+                    List<String> roles = jwtService.extractRoles(claims);
+                    List<GrantedAuthority> authorities = roles.stream()
+                            .map(role -> (GrantedAuthority) new SimpleGrantedAuthority(role))
+                            .toList();
 
-                // Add roles to security context of token then return to client
-                authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+                    // Create UsernamePasswordAuthenticationToken with information if authentication passed
+                    UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
+                            claims.getSubject(),null, authorities);
+
+                    // Add roles to security context of token then return to client
+                    authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+                }
             }
+
+        } catch (JwtException e) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
         }
         filterChain.doFilter(request, response);
     }

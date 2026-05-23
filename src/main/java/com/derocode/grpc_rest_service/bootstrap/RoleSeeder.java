@@ -37,7 +37,7 @@ public class RoleSeeder implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
 
 //        this.loadRoles();
-//        this.loadUser();
+        this.loadUser();
 
     }
 
@@ -73,29 +73,29 @@ public class RoleSeeder implements ApplicationRunner {
     }
 
 
-    private void loadRoles() {
-        RoleEnum[] roleNames = new RoleEnum[] { RoleEnum.USER, RoleEnum.ADMIN, RoleEnum.OWNER };
-        Map<RoleEnum, String> roleDescriptionMap = Map.of(
-                RoleEnum.USER, "can access the authenticated user details for Default user",
-                RoleEnum.ADMIN, "can access authenticated user details and list all users for administrator",
-                RoleEnum.OWNER, "has access to all endpoints, including creating an administrator for owner"
-        );
-        Arrays.stream(roleNames).forEach((roleName) -> {
-            Optional<Role> optionalRole = roleRepository.getRoleByName(roleName);
-
-            optionalRole.ifPresentOrElse(System.out::println, () -> {
-                Role roleToCreate = new Role();
-                roleToCreate.setName(roleName);
-                roleToCreate.setDescription(roleDescriptionMap.get(roleName));
-                try {
-                    roleRepository.save(roleToCreate);
-                } catch (IllegalArgumentException | OptimisticLockingFailureException e) {
-                    System.out.println("Role already exists");
-                }
-
-            });
-        });
-    }
+//    private void loadRoles() {
+//        RoleEnum[] roleNames = new RoleEnum[] { RoleEnum.USER, RoleEnum.ADMIN, RoleEnum.OWNER };
+//        Map<RoleEnum, String> roleDescriptionMap = Map.of(
+//                RoleEnum.USER, "can access the authenticated user details for Default user",
+//                RoleEnum.ADMIN, "can access authenticated user details and list all users for administrator",
+//                RoleEnum.OWNER, "has access to all endpoints, including creating an administrator for owner"
+//        );
+//        Arrays.stream(roleNames).forEach((roleName) -> {
+//            Optional<Role> optionalRole = roleRepository.getRoleByName(roleName);
+//
+//            optionalRole.ifPresentOrElse(System.out::println, () -> {
+//                Role roleToCreate = new Role();
+//                roleToCreate.setName(roleName);
+//                roleToCreate.setDescription(roleDescriptionMap.get(roleName));
+//                try {
+//                    roleRepository.save(roleToCreate);
+//                } catch (IllegalArgumentException | OptimisticLockingFailureException e) {
+//                    System.out.println("Role already exists");
+//                }
+//
+//            });
+//        });
+//    }
 }
 
 
